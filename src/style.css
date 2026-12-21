@@ -65,14 +65,11 @@ canvas {
   display: inline-block;
 }
 
-.doodle-line.cn {
-  font-family: 'ZCOOL KuaiLe', cursive;
-  font-size: 72px;
-  line-height: 1.32;
-  letter-spacing: 3px;
-  color: rgba(248, 252, 255, 0.96);
-  filter: url(#marshmallow) drop-shadow(0 4px 0 rgba(18, 48, 98, 0.52))
-    drop-shadow(0 0 12px rgba(191, 219, 254, 0.65));
+#cn-doodle-canvas {
+  position: static;
+  width: 420px;
+  height: 210px;
+  display: block;
 }
 
 .doodle-line.en {
@@ -84,13 +81,8 @@ canvas {
   text-shadow: 0 4px 0 rgba(18, 48, 98, 0.52), 0 0 14px rgba(191, 219, 254, 0.65);
 }
 
-.indent-cn {
-  margin-left: 52px;
-  margin-top: 6px;
-}
-
 .merry-row {
-  margin-top: 22px;
+  margin-top: 2px;
 }
 
 .indent-en {
@@ -132,7 +124,7 @@ canvas {
   width: 122px;
   height: 86px;
   transform: rotate(8deg);
-  filter: url(#marshmallow) drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
+  filter: drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
     drop-shadow(0 0 12px rgba(191, 219, 254, 0.55));
 }
 
@@ -142,7 +134,7 @@ canvas {
   width: 112px;
   height: 108px;
   transform: rotate(-7deg);
-  filter: url(#marshmallow) drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
+  filter: drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
     drop-shadow(0 0 12px rgba(191, 219, 254, 0.55));
 }
 

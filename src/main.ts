@@ -2,10 +2,74 @@ import './style.css';
 import { TreeScene } from './TreeScene';
 import { FrostWindow } from './FrostWindow';
 
+/**
+ * Renders "小魏" and "天天开♡" onto a dedicated 2D canvas with 14-point
+ * marshmallow cloud-puff stamping so Chinese matches Rubik Bubbles on every
+ * device (including iOS Safari where CSS SVG filters on HTML text fail).
+ */
+function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = 420;
+  const h = 210;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  const ctx = canvas.getContext('2d')!;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const chars: Array<{ ch: string; x: number; y: number; rot: number; size?: number }> = [
+    { ch: '小', x: 38, y: 66, rot: -0.11 },
+    { ch: '魏', x: 114, y: 74, rot: 0.09 },
+    { ch: '天', x: 86, y: 158, rot: -0.07 },
+    { ch: '天', x: 162, y: 166, rot: 0.12 },
+    { ch: '开', x: 238, y: 158, rot: -0.1 },
+    { ch: '♡', x: 312, y: 164, rot: 0.1, size: 58 },
+  ];
+
+  const drawChar = (c: (typeof chars)[number]) => {
+    const fontSize = c.size ?? 70;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.font = `700 ${fontSize}px "ZCOOL KuaiLe", "PingFang SC", cursive`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    // 1. Soft blue 3D drop shadow
+    ctx.fillStyle = 'rgba(18, 48, 98, 0.52)';
+    ctx.fillText(c.ch, 0, 5);
+
+    // 2. Marshmallow cloud-puff scalloped perimeter (14 radial stamps)
+    ctx.shadowColor = 'rgba(191, 219, 254, 0.65)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = 'rgba(248, 252, 255, 0.96)';
+    const puffR = 2.6;
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const r = puffR + (i % 2 === 0 ? 1.1 : 0);
+      ctx.fillText(c.ch, Math.cos(a) * r, Math.sin(a) * r);
+    }
+
+    // 3. Crisp bright marshmallow core
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(c.ch, 0, 0);
+    ctx.restore();
+  };
+
+  for (const c of chars) {
+    drawChar(c);
+  }
+  ctx.restore();
+}
+
 function bootstrap() {
   const sceneCanvas = document.getElementById('scene-canvas') as HTMLCanvasElement;
   const frostCanvas = document.getElementById('frost-canvas') as HTMLCanvasElement;
   const doodleLayer = document.getElementById('doodle-layer') as HTMLDivElement;
+  const cnCanvas = document.getElementById('cn-doodle-canvas') as HTMLCanvasElement;
   const hintPill = document.getElementById('hint-pill')!;
   const resetBtn = document.getElementById('reset-btn')!;
 
@@ -21,9 +85,17 @@ function bootstrap() {
       hintPill.classList.add('hidden');
     },
     () => {
+      renderMarshmallowChinese(cnCanvas);
       doodleLayer.classList.add('visible');
     }
   );
+
+  // Render marshmallow Chinese once webfonts finish loading
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => renderMarshmallowChinese(cnCanvas));
+  } else {
+    renderMarshmallowChinese(cnCanvas);
+  }
 
   const handleResize = () => {
     const w = window.innerWidth;

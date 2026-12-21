@@ -8,9 +8,9 @@ interface WaterDrop {
 
 /**
  * Interactive steamy/frosted window glass layer.
- * Starts 100% covered in blurred icy-blue condensation; wiping with finger/mouse
- * clears the mist to reveal the hidden doodles ("小魏 天天开♡", Santa hat,
- * "Merry Christmas", gift box) and the animated pale-green Christmas tree underneath.
+ * Uses multi-pass downscale/upscale canvas blurring so frosted glass blur works
+ * identically on iOS Safari, Android, and desktop browsers (where ctx.filter fails).
+ * Only triggers side doodles after >= 88% of the full tree (including bottom boughs) is wiped.
  */
 export class FrostWindow {
   private canvas: HTMLCanvasElement;
@@ -23,8 +23,10 @@ export class FrostWindow {
   private lastX = 0;
   private lastY = 0;
   private drops: WaterDrop[] = [];
-  private treeCells: Array<{ x: number; y: number; wiped: boolean }> = [];
+  private treeCells: Array<{ x: number; y: number; wiped: boolean; isBottom: boolean }> = [];
   private wipedCellCount = 0;
+  private bottomCellCount = 0;
+  private bottomWipedCount = 0;
   private treeRevealed = false;
 
   constructor(
@@ -48,6 +50,47 @@ export class FrostWindow {
     this.resetFrost();
   }
 
+  private getBrushRadius(): number {
+    return Math.max(24, Math.min(50, Math.min(this.width, this.height) * 0.085));
+  }
+
+  /**
+   * Cross-browser frosted-glass blur via 2-pass downscale/upscale (works on iOS Safari!).
+   */
+  private paintFrostedBackdrop(ctx: CanvasRenderingContext2D): void {
+    const fullCanvas = document.createElement('canvas');
+    fullCanvas.width = Math.max(1, Math.floor(this.width));
+    fullCanvas.height = Math.max(1, Math.floor(this.height));
+    const fullCtx = fullCanvas.getContext('2d')!;
+    this.drawBlurredBackdrop(fullCtx);
+
+    const blurScale = 1 / 22;
+    const sw = Math.max(28, Math.floor(this.width * blurScale));
+    const sh = Math.max(18, Math.floor(this.height * blurScale));
+
+    const smallA = document.createElement('canvas');
+    smallA.width = sw;
+    smallA.height = sh;
+    const ctxA = smallA.getContext('2d')!;
+    ctxA.imageSmoothingEnabled = true;
+    ctxA.imageSmoothingQuality = 'high';
+    ctxA.drawImage(fullCanvas, 0, 0, sw, sh);
+
+    const smallB = document.createElement('canvas');
+    smallB.width = Math.max(20, Math.floor(sw * 0.72));
+    smallB.height = Math.max(14, Math.floor(sh * 0.72));
+    const ctxB = smallB.getContext('2d')!;
+    ctxB.imageSmoothingEnabled = true;
+    ctxB.imageSmoothingQuality = 'high';
+    ctxB.drawImage(smallA, 0, 0, smallB.width, smallB.height);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(smallB, 0, 0, this.width, this.height);
+    ctx.restore();
+  }
+
   public resetFrost(): void {
     this.initTreeCoverageGrid();
     this.treeRevealed = false;
@@ -55,19 +98,16 @@ export class FrostWindow {
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // 1. Optical frosted-glass blur of the winter scene behind the mist
+    // 1. Cross-browser optical frosted-glass blur (iOS Safari compatible)
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, this.width, this.height);
-    ctx.save();
-    ctx.filter = 'blur(8px)';
-    this.drawBlurredBackdrop(ctx);
-    ctx.restore();
+    this.paintFrostedBackdrop(ctx);
 
-    // 2. Light, airy, extra-transparent icy-blue frosted condensation tint
+    // 2. Soft translucent icy-blue frosted condensation tint
     const grad = ctx.createLinearGradient(0, 0, this.width, this.height);
-    grad.addColorStop(0, 'rgba(135, 185, 240, 0.30)');
-    grad.addColorStop(0.55, 'rgba(115, 168, 228, 0.28)');
-    grad.addColorStop(1, 'rgba(102, 152, 214, 0.32)');
+    grad.addColorStop(0, 'rgba(135, 185, 240, 0.34)');
+    grad.addColorStop(0.55, 'rgba(115, 168, 228, 0.32)');
+    grad.addColorStop(1, 'rgba(102, 152, 214, 0.36)');
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.width, this.height);
@@ -78,7 +118,7 @@ export class FrostWindow {
       const fy = Math.random() * this.height;
       const fr = 0.7 + Math.random() * 1.4;
       ctx.fillStyle =
-        i % 2 === 0 ? 'rgba(224, 242, 254, 0.12)' : 'rgba(186, 230, 253, 0.08)';
+        i % 2 === 0 ? 'rgba(224, 242, 254, 0.13)' : 'rgba(186, 230, 253, 0.09)';
       ctx.fillRect(fx, fy, fr, fr);
     }
 
@@ -90,6 +130,29 @@ export class FrostWindow {
     ctx.restore();
 
     this.drops = [];
+  }
+
+  private initTreeCoverageGrid(): void {
+    const { cx, baseY, treeH, baseR } = this.getTreeLayout();
+    const cells: Array<{ x: number; y: number; wiped: boolean; isBottom: boolean }> = [];
+    const rows = 10;
+    let bottomTotal = 0;
+    for (let r = 0; r < rows; r++) {
+      const t = r / (rows - 1); // 0 = top, 1 = bottom
+      const y = baseY - treeH * (0.95 - t * 0.9);
+      const halfW = baseR * (0.12 + t * 0.74);
+      const cols = Math.max(2, Math.round(2 + t * 7));
+      const isBottom = r >= rows - 2;
+      for (let c = 0; c < cols; c++) {
+        const u = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
+        cells.push({ x: cx + u * halfW, y, wiped: false, isBottom });
+        if (isBottom) bottomTotal += 1;
+      }
+    }
+    this.treeCells = cells;
+    this.wipedCellCount = 0;
+    this.bottomCellCount = bottomTotal;
+    this.bottomWipedCount = 0;
   }
 
   private drawFrostFlake(
@@ -118,35 +181,23 @@ export class FrostWindow {
     ctx.restore();
   }
 
-  private initTreeCoverageGrid(): void {
-    const { cx, baseY, treeH, baseR } = this.getTreeLayout();
-    const cells: Array<{ x: number; y: number; wiped: boolean }> = [];
-    const rows = 9;
-    for (let r = 0; r < rows; r++) {
-      const t = r / (rows - 1); // 0 = top, 1 = bottom
-      const y = baseY - treeH * (0.95 - t * 0.88);
-      const halfW = baseR * (0.12 + t * 0.72);
-      const cols = Math.max(2, Math.round(2 + t * 6));
-      for (let c = 0; c < cols; c++) {
-        const u = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
-        cells.push({ x: cx + u * halfW, y, wiped: false });
-      }
-    }
-    this.treeCells = cells;
-    this.wipedCellCount = 0;
-  }
-
-  public wipeAt(x: number, y: number, radius = 52): void {
+  public wipeAt(x: number, y: number, radius = this.getBrushRadius()): void {
     if (!this.treeRevealed && this.treeCells.length > 0) {
-      const hitR = radius * 0.92;
+      const hitR = radius * 0.65;
       for (const cell of this.treeCells) {
         if (!cell.wiped && Math.hypot(x - cell.x, y - cell.y) <= hitR) {
           cell.wiped = true;
           this.wipedCellCount += 1;
+          if (cell.isBottom) {
+            this.bottomWipedCount += 1;
+          }
         }
       }
-      // Show side doodles only after the full tree (>= 72% of its silhouette) is revealed
-      if (this.wipedCellCount / this.treeCells.length >= 0.72) {
+      const overallRatio = this.wipedCellCount / this.treeCells.length;
+      const bottomRatio =
+        this.bottomCellCount > 0 ? this.bottomWipedCount / this.bottomCellCount : 1;
+      // Show side doodles only after >= 88% of the full tree (including bottom boughs) is revealed
+      if (overallRatio >= 0.88 && bottomRatio >= 0.75) {
         this.treeRevealed = true;
         this.onTreeReveal?.();
       }
@@ -197,7 +248,7 @@ export class FrostWindow {
       this.isDrawing = true;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
-      this.wipeAt(e.clientX, e.clientY, 54);
+      this.wipeAt(e.clientX, e.clientY, this.getBrushRadius());
       this.onUserWipe?.();
     });
 
@@ -206,10 +257,11 @@ export class FrostWindow {
       const dx = e.clientX - this.lastX;
       const dy = e.clientY - this.lastY;
       const dist = Math.hypot(dx, dy);
-      const steps = Math.max(1, Math.floor(dist / 10));
+      const steps = Math.max(1, Math.floor(dist / 8));
+      const r = this.getBrushRadius();
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
-        this.wipeAt(this.lastX + dx * t, this.lastY + dy * t, 52);
+        this.wipeAt(this.lastX + dx * t, this.lastY + dy * t, r);
       }
       if (Math.random() < 0.16 && this.drops.length < 24) {
         this.drops.push({

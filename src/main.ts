@@ -105,6 +105,8 @@ function bootstrap() {
   const musicBtn = document.getElementById('music-btn')!;
 
   const merryMusic = new MerryMusic();
+  window.addEventListener('touchstart', () => merryMusic.unlock(), { passive: true });
+  window.addEventListener('pointerdown', () => merryMusic.unlock(), { passive: true });
 
   let frostWindow: FrostWindow;
   const treeScene = new TreeScene(sceneCanvas, () => {

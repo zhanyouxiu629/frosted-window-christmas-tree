@@ -52,8 +52,21 @@ export class MerryMusic {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
+    }
+    // iOS Safari requires playing a silent node synchronously inside a user gesture to unlock Web Audio
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(0);
+      osc.stop(this.ctx.currentTime + 0.02);
+    } catch {
+      // ignore if already unlocked
     }
   }
 

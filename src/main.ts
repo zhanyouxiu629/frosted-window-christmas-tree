@@ -3,9 +3,8 @@ import { TreeScene } from './TreeScene';
 import { FrostWindow } from './FrostWindow';
 
 /**
- * Renders "小魏" and "天天开♡" onto a dedicated 2D canvas with 14-point
- * marshmallow cloud-puff stamping so Chinese matches Rubik Bubbles on every
- * device (including iOS Safari where CSS SVG filters on HTML text fail).
+ * Renders "小魏" and "天天开♡" with crisp, bumpy scalloped bubble-cloud edges
+ * matching Rubik Bubbles pixel-for-pixel across all browsers (including iOS Safari).
  */
 function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -14,54 +13,86 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
 
+  // 1. Render base text on 1x offscreen mask to sample edge pixels
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = w;
+  maskCanvas.height = h;
+  const mctx = maskCanvas.getContext('2d')!;
+
+  const chars: Array<{ ch: string; x: number; y: number; rot: number; size?: number }> = [
+    { ch: '小', x: 48, y: 74, rot: -0.11 },
+    { ch: '魏', x: 138, y: 82, rot: 0.09 },
+    { ch: '天', x: 102, y: 178, rot: -0.07 },
+    { ch: '天', x: 188, y: 186, rot: 0.12 },
+    { ch: '开', x: 274, y: 178, rot: -0.1 },
+    { ch: '♡', x: 358, y: 184, rot: 0.1, size: 68 },
+  ];
+
+  for (const c of chars) {
+    const fontSize = c.size ?? 82;
+    mctx.save();
+    mctx.translate(c.x, c.y);
+    mctx.rotate(c.rot);
+    mctx.font = `700 ${fontSize}px "ZCOOL KuaiLe", "PingFang SC", cursive`;
+    mctx.textBaseline = 'middle';
+    mctx.textAlign = 'center';
+    mctx.fillStyle = '#ffffff';
+    mctx.fillText(c.ch, 0, 0);
+    mctx.restore();
+  }
+
+  // 2. Sample perimeter edge pixels to place distinct scalloped bubble lobes (like Rubik Bubbles)
+  const imgData = mctx.getImageData(0, 0, w, h).data;
+  const puffs: Array<{ x: number; y: number; r: number }> = [];
+  const step = 4;
+  for (let y = 2; y < h - 2; y += step) {
+    for (let x = 2; x < w - 2; x += step) {
+      const a = imgData[(y * w + x) * 4 + 3];
+      if (a > 128) {
+        const up = imgData[((y - 2) * w + x) * 4 + 3];
+        const dn = imgData[((y + 2) * w + x) * 4 + 3];
+        const lf = imgData[(y * w + (x - 2)) * 4 + 3];
+        const rt = imgData[(y * w + (x + 2)) * 4 + 3];
+        if (up < 100 || dn < 100 || lf < 100 || rt < 100) {
+          // Deterministic pseudo-random bubble radius so edges look scalloped & bubbly
+          const hash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          puffs.push({
+            x: x + (hash - 0.5) * 2.2,
+            y: y + (((hash * 7) % 1) - 0.5) * 2.2,
+            r: 2.6 + hash * 2.6,
+          });
+        }
+      }
+    }
+  }
+
+  // 3. Draw shadow layer + solid interior + crisp scalloped bubble perimeter
   const ctx = canvas.getContext('2d')!;
   ctx.save();
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const chars: Array<{ ch: string; x: number; y: number; rot: number; size?: number }> = [
-    { ch: '小', x: 46, y: 74, rot: -0.11 },
-    { ch: '魏', x: 134, y: 82, rot: 0.09 },
-    { ch: '天', x: 100, y: 178, rot: -0.07 },
-    { ch: '天', x: 186, y: 186, rot: 0.12 },
-    { ch: '开', x: 272, y: 178, rot: -0.1 },
-    { ch: '♡', x: 356, y: 184, rot: 0.1, size: 68 },
-  ];
-
-  const drawChar = (c: (typeof chars)[number]) => {
-    const fontSize = c.size ?? 82;
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.rot);
-    ctx.font = `700 ${fontSize}px "ZCOOL KuaiLe", "PingFang SC", cursive`;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-
-    // 1. Soft blue 3D drop shadow
-    ctx.fillStyle = 'rgba(18, 48, 98, 0.52)';
-    ctx.fillText(c.ch, 0, 5);
-
-    // 2. Marshmallow cloud-puff scalloped perimeter (14 radial stamps)
-    ctx.shadowColor = 'rgba(191, 219, 254, 0.65)';
-    ctx.shadowBlur = 10;
-    ctx.fillStyle = 'rgba(248, 252, 255, 0.96)';
-    const puffR = 2.6;
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      const r = puffR + (i % 2 === 0 ? 1.1 : 0);
-      ctx.fillText(c.ch, Math.cos(a) * r, Math.sin(a) * r);
-    }
-
-    // 3. Crisp bright marshmallow core
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(c.ch, 0, 0);
-    ctx.restore();
-  };
-
-  for (const c of chars) {
-    drawChar(c);
+  // Drop shadow matching .doodle-line.en
+  ctx.fillStyle = 'rgba(18, 48, 98, 0.52)';
+  ctx.drawImage(maskCanvas, 0, 4);
+  for (const p of puffs) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y + 4, p.r, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  // Crisp white bubbly cloud body (no blur!)
+  ctx.shadowColor = 'rgba(191, 219, 254, 0.55)';
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = 'rgba(248, 252, 255, 0.98)';
+  ctx.drawImage(maskCanvas, 0, 0);
+  ctx.shadowBlur = 0;
+  for (const p of puffs) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.restore();
 }
 

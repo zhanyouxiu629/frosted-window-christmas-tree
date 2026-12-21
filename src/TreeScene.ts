@@ -128,10 +128,10 @@ export class TreeScene {
   public getTreeLayout(): { cx: number; baseY: number; treeH: number; baseR: number } {
     const { dx, dy, dw, dh } = this.getArtworkRect();
     return {
-      cx: dx + dw * 0.735,
+      cx: dx + dw * 0.725,
       baseY: dy + dh * 0.855,
-      treeH: dh * 0.74,
-      baseR: dw * 0.21,
+      treeH: dh * 0.73,
+      baseR: dw * 0.2,
     };
   }
 

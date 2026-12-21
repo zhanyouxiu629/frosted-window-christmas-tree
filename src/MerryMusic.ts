@@ -1,97 +1,98 @@
 /**
- * Web Audio API music-box / celesta player for "We Wish You a Merry Christmas".
- * Unlocks AudioContext on the user's first touch/wipe so iOS Safari plays
- * automatically when the full Christmas tree scene is revealed.
+ * HTML5 <audio> player backed by an in-memory synthesized WAV of
+ * "We Wish You a Merry Christmas" (celesta / music-box timbre).
+ *
+ * Uses muted-play unlock on first touchstart/pointerdown so iOS Safari
+ * reliably unmutes and plays the song when the full tree is revealed,
+ * without any external MP3 dependencies.
  */
 export class MerryMusic {
-  private ctx: AudioContext | null = null;
-  private isPlaying = false;
+  private audio: HTMLAudioElement;
+  private unlocked = false;
+  private active = false;
   private muted = false;
-  private timerId: number | null = null;
-  private stepIdx = 0;
 
   // Melody: "We Wish You a Merry Christmas" (note Hz, duration in beats)
   private readonly melody: Array<[number, number]> = [
-    [392.0, 1], // G4 - We
-    [523.25, 1], // C5 - wish
-    [523.25, 0.5], // C5 - you
-    [587.33, 0.5], // D5 - a
-    [523.25, 0.5], // C5 - Mer-
-    [493.88, 0.5], // B4 - ry
-    [440.0, 1], // A4 - Christ-
-    [440.0, 1], // A4 - mas
-    [440.0, 1], // A4 - We
-    [587.33, 1], // D5 - wish
-    [587.33, 0.5], // D5 - you
-    [659.25, 0.5], // E5 - a
-    [587.33, 0.5], // D5 - Mer-
-    [523.25, 0.5], // C5 - ry
-    [493.88, 1], // B4 - Christ-
-    [392.0, 1], // G4 - mas
-    [392.0, 1], // G4 - We
-    [659.25, 1], // E5 - wish
-    [659.25, 0.5], // E5 - you
-    [698.46, 0.5], // F5 - a
-    [659.25, 0.5], // E5 - Mer-
-    [587.33, 0.5], // D5 - ry
-    [523.25, 1], // C5 - Christ-
-    [440.0, 1], // A4 - mas
-    [392.0, 0.5], // G4 - And
-    [392.0, 0.5], // G4 - a
-    [440.0, 1], // A4 - Hap-
-    [587.33, 1], // D5 - py
-    [493.88, 1], // B4 - New
-    [523.25, 2], // C5 - Year!
+    [392.0, 1],
+    [523.25, 1],
+    [523.25, 0.5],
+    [587.33, 0.5],
+    [523.25, 0.5],
+    [493.88, 0.5],
+    [440.0, 1],
+    [440.0, 1],
+    [440.0, 1],
+    [587.33, 1],
+    [587.33, 0.5],
+    [659.25, 0.5],
+    [587.33, 0.5],
+    [523.25, 0.5],
+    [493.88, 1],
+    [392.0, 1],
+    [392.0, 1],
+    [659.25, 1],
+    [659.25, 0.5],
+    [698.46, 0.5],
+    [659.25, 0.5],
+    [587.33, 0.5],
+    [523.25, 1],
+    [440.0, 1],
+    [392.0, 0.5],
+    [392.0, 0.5],
+    [440.0, 1],
+    [587.33, 1],
+    [493.88, 1],
+    [523.25, 2],
   ];
 
+  constructor() {
+    const wavUrl = this.buildMelodyWavUrl();
+    this.audio = new Audio(wavUrl);
+    this.audio.loop = true;
+    this.audio.preload = 'auto';
+    this.audio.setAttribute('playsinline', '');
+    this.audio.setAttribute('webkit-playsinline', '');
+  }
+
   public unlock(): void {
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
-      }
-    }
-    if (!this.ctx) return;
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-    // iOS Safari requires playing a silent node synchronously inside a user gesture to unlock Web Audio
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(0);
-      osc.stop(this.ctx.currentTime + 0.02);
-    } catch {
-      // ignore if already unlocked
+    if (this.unlocked) return;
+    this.unlocked = true;
+    if (!this.active) {
+      this.audio.muted = true;
+      this.audio.volume = 0.7;
+      void this.audio.play().catch(() => {
+        this.unlocked = false;
+      });
     }
   }
 
   public play(): void {
-    this.unlock();
-    if (this.isPlaying || this.muted || !this.ctx) return;
-    this.isPlaying = true;
-    this.stepIdx = 0;
-    this.scheduleNext();
+    this.active = true;
+    this.audio.muted = this.muted;
+    this.audio.volume = 0.7;
+    try {
+      this.audio.currentTime = 0;
+    } catch {
+      // ignore if metadata not yet ready
+    }
+    void this.audio.play().catch(() => {
+      // fallback if blocked
+    });
   }
 
   public stop(): void {
-    this.isPlaying = false;
-    if (this.timerId !== null) {
-      window.clearTimeout(this.timerId);
-      this.timerId = null;
-    }
+    this.active = false;
+    this.audio.muted = true;
   }
 
   public toggleMute(): boolean {
     this.muted = !this.muted;
-    if (this.muted) {
-      this.stop();
-    } else if (this.ctx) {
-      this.play();
+    this.audio.muted = this.muted;
+    if (!this.muted) {
+      this.active = true;
+      this.audio.volume = 0.7;
+      void this.audio.play().catch(() => {});
     }
     return this.muted;
   }
@@ -100,48 +101,57 @@ export class MerryMusic {
     return this.muted;
   }
 
-  private scheduleNext(): void {
-    if (!this.isPlaying || this.muted || !this.ctx) return;
+  private buildMelodyWavUrl(): string {
+    const sampleRate = 22050;
+    const beatSec = 0.42;
+    const totalBeats = this.melody.reduce((sum, [, b]) => sum + b, 0);
+    const totalSamples = Math.floor(totalBeats * beatSec * sampleRate);
+    const samples = new Float32Array(totalSamples);
 
-    const [freq, beats] = this.melody[this.stepIdx];
-    this.playBellNote(freq, beats * 0.42);
-    this.stepIdx = (this.stepIdx + 1) % this.melody.length;
+    let cursorBeat = 0;
+    for (const [freq, beats] of this.melody) {
+      const startSample = Math.floor(cursorBeat * beatSec * sampleRate);
+      const noteSec = beats * beatSec + 0.28;
+      const noteSamples = Math.floor(noteSec * sampleRate);
+      for (let i = 0; i < noteSamples; i++) {
+        const idx = startSample + i;
+        if (idx >= totalSamples) break;
+        const t = i / sampleRate;
+        const attack = Math.min(1, t / 0.015);
+        const decay = Math.exp(-t * 3.8);
+        const fundamental = Math.sin(2 * Math.PI * freq * t);
+        const overtone = 0.24 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 6.5);
+        samples[idx] += (fundamental + overtone) * attack * decay * 0.42;
+      }
+      cursorBeat += beats;
+    }
 
-    const ms = beats * 420;
-    this.timerId = window.setTimeout(() => this.scheduleNext(), ms);
-  }
+    const buffer = new ArrayBuffer(44 + totalSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset: number, s: string) => {
+      for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+    };
 
-  private playBellNote(freq: number, duration: number): void {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + totalSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, totalSamples * 2, true);
 
-    const osc1 = this.ctx.createOscillator();
-    const osc2 = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    for (let i = 0; i < totalSamples; i++) {
+      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, clamped * 32767, true);
+    }
 
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(freq, now);
-
-    // Subtle music-box overtone
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
-    const overtoneGain = this.ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.08, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.7);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.25);
-
-    osc1.connect(gain);
-    osc2.connect(overtoneGain);
-    overtoneGain.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + duration + 0.3);
-    osc2.stop(now + duration + 0.3);
+    const blob = new Blob([buffer], { type: 'audio/wav' });
+    return URL.createObjectURL(blob);
   }
 }

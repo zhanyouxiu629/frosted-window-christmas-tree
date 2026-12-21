@@ -12,15 +12,11 @@
     <!-- Side doodle layer: fades in only after the full Christmas tree is wiped -->
     <div id="doodle-layer" aria-hidden="true">
       <div class="doodle-group">
-        <renzhen-write
+        <img
           id="rz-doodle"
-          writer="shougao"
-          size="56"
-          width="460"
-          color="#f8fcff"
-          lead="1.25"
-          still
-        >小魏<br>^^天天开♡^^<br>Merry<br>Christmas</renzhen-write>
+          src="/doodle-text.svg"
+          alt="小魏 天天开♡ Merry Christmas"
+        />
 
         <!-- Cute chubby marshmallow-style Santa hat -->
         <svg class="santa-hat" viewBox="0 0 130 92" fill="none">
@@ -84,7 +80,6 @@
     <div class="hint-pill" id="hint-pill">✨ 用手指或鼠标擦拭玻璃雾气</div>
     <button class="music-btn" id="music-btn" title="音乐开关">🔊</button>
     <button class="reset-btn" id="reset-btn" title="重新起雾">❄️</button>
-    <script src="/renzhen-write.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

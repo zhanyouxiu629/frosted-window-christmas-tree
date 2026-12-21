@@ -1,10 +1,11 @@
 import './style.css';
 import { TreeScene } from './TreeScene';
 import { FrostWindow } from './FrostWindow';
+import { MerryMusic } from './MerryMusic';
 
 /**
- * Renders "小魏" and "天天开♡" with crisp, bumpy scalloped bubble-cloud edges
- * matching Rubik Bubbles pixel-for-pixel across all browsers (including iOS Safari).
+ * Renders "小魏" and "天天开♡" with crisp, legible inner strokes and delicate
+ * scalloped bubble-cloud edges matching Rubik Bubbles across all browsers.
  */
 function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -21,7 +22,7 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
 
   const chars: Array<{ ch: string; x: number; y: number; rot: number; size?: number }> = [
     { ch: '小', x: 48, y: 74, rot: -0.11 },
-    { ch: '魏', x: 138, y: 82, rot: 0.09 },
+    { ch: '魏', x: 142, y: 80, rot: 0.08, size: 88 },
     { ch: '天', x: 102, y: 178, rot: -0.07 },
     { ch: '天', x: 188, y: 186, rot: 0.12 },
     { ch: '开', x: 274, y: 178, rot: -0.1 },
@@ -41,10 +42,10 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
     mctx.restore();
   }
 
-  // 2. Sample perimeter edge pixels to place distinct scalloped bubble lobes (like Rubik Bubbles)
+  // 2. Sample perimeter edge pixels with fine bubble lobes so dense strokes like "魏" stay crisp
   const imgData = mctx.getImageData(0, 0, w, h).data;
   const puffs: Array<{ x: number; y: number; r: number }> = [];
-  const step = 4;
+  const step = 3;
   for (let y = 2; y < h - 2; y += step) {
     for (let x = 2; x < w - 2; x += step) {
       const a = imgData[(y * w + x) * 4 + 3];
@@ -54,25 +55,23 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
         const lf = imgData[(y * w + (x - 2)) * 4 + 3];
         const rt = imgData[(y * w + (x + 2)) * 4 + 3];
         if (up < 100 || dn < 100 || lf < 100 || rt < 100) {
-          // Deterministic pseudo-random bubble radius so edges look scalloped & bubbly
           const hash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
           puffs.push({
-            x: x + (hash - 0.5) * 2.2,
-            y: y + (((hash * 7) % 1) - 0.5) * 2.2,
-            r: 2.6 + hash * 2.6,
+            x: x + (hash - 0.5) * 1.4,
+            y: y + (((hash * 7) % 1) - 0.5) * 1.4,
+            r: 1.35 + hash * 1.25,
           });
         }
       }
     }
   }
 
-  // 3. Draw shadow layer + solid interior + crisp scalloped bubble perimeter
+  // 3. Draw shadow layer + solid interior + fine scalloped bubble perimeter
   const ctx = canvas.getContext('2d')!;
   ctx.save();
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  // Drop shadow matching .doodle-line.en
   ctx.fillStyle = 'rgba(18, 48, 98, 0.52)';
   ctx.drawImage(maskCanvas, 0, 4);
   for (const p of puffs) {
@@ -81,7 +80,6 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
     ctx.fill();
   }
 
-  // Crisp white bubbly cloud body (no blur!)
   ctx.shadowColor = 'rgba(191, 219, 254, 0.55)';
   ctx.shadowBlur = 10;
   ctx.fillStyle = 'rgba(248, 252, 255, 0.98)';
@@ -103,6 +101,9 @@ function bootstrap() {
   const cnCanvas = document.getElementById('cn-doodle-canvas') as HTMLCanvasElement;
   const hintPill = document.getElementById('hint-pill')!;
   const resetBtn = document.getElementById('reset-btn')!;
+  const musicBtn = document.getElementById('music-btn')!;
+
+  const merryMusic = new MerryMusic();
 
   let frostWindow: FrostWindow;
   const treeScene = new TreeScene(sceneCanvas, () => {
@@ -113,15 +114,18 @@ function bootstrap() {
     () => treeScene.getTreeLayout(),
     (ctx) => treeScene.drawBackdropImage(ctx),
     () => {
+      merryMusic.unlock();
       hintPill.classList.add('hidden');
     },
     () => {
       renderMarshmallowChinese(cnCanvas);
+      // Reveal the entire winter aurora + snowman + tree scene and start the Christmas song
+      frostCanvas.classList.add('revealed');
       doodleLayer.classList.add('visible');
+      merryMusic.play();
     }
   );
 
-  // Render marshmallow Chinese once webfonts finish loading
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => renderMarshmallowChinese(cnCanvas));
   } else {
@@ -134,7 +138,6 @@ function bootstrap() {
     treeScene.resize(w, h);
     frostWindow.resize(w, h);
 
-    // Align the side doodle layer to the same centered stage as the tree
     const isPortrait = w < h * 0.9;
     const maxStageRatio = h < 520 ? 1.82 : 1.48;
     const stageW = isPortrait ? w : Math.min(w, h * maxStageRatio);
@@ -151,7 +154,14 @@ function bootstrap() {
   handleResize();
   window.addEventListener('resize', handleResize);
 
+  musicBtn.addEventListener('click', () => {
+    const muted = merryMusic.toggleMute();
+    musicBtn.textContent = muted ? '🔇' : '🔊';
+  });
+
   resetBtn.addEventListener('click', () => {
+    merryMusic.stop();
+    frostCanvas.classList.remove('revealed');
     doodleLayer.classList.remove('visible');
     frostWindow.resetFrost();
     hintPill.classList.remove('hidden');

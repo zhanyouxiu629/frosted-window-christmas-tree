@@ -31,6 +31,13 @@ canvas {
 #frost-canvas {
   z-index: 2;
   cursor: crosshair;
+  opacity: 1;
+  transition: opacity 1.4s ease;
+}
+
+#frost-canvas.revealed {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #doodle-layer {
@@ -161,6 +168,7 @@ canvas {
   opacity: 0;
 }
 
+.music-btn,
 .reset-btn {
   position: fixed;
   bottom: 20px;
@@ -182,6 +190,11 @@ canvas {
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
+.music-btn {
+  right: 68px;
+}
+
+.music-btn:hover,
 .reset-btn:hover {
   background: rgba(30, 58, 110, 0.7);
   transform: scale(1.06);

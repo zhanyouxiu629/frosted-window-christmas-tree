@@ -44,9 +44,9 @@ function bootstrap() {
     const maxStageRatio = h < 520 ? 1.82 : 1.48;
     const stageW = isPortrait ? w : Math.min(w, h * maxStageRatio);
     const stageLeft = isPortrait ? 0 : (w - stageW) * 0.5;
-    const left = isPortrait ? w * 0.07 : stageLeft + stageW * 0.05;
-    const top = isPortrait ? h * 0.055 : h * 0.08;
-    const scale = isPortrait ? Math.min(w / 540, 0.74) : Math.min(h / 700, stageW / 1240, 1.0);
+    const left = isPortrait ? w * 0.07 : stageLeft + stageW * 0.165;
+    const top = isPortrait ? h * 0.055 : h * 0.21;
+    const scale = isPortrait ? Math.min(w / 540, 0.74) : Math.min(h / 720, stageW / 1280, 1.0);
 
     doodleLayer.style.setProperty('--doodle-left', `${left}px`);
     doodleLayer.style.setProperty('--doodle-top', `${top}px`);

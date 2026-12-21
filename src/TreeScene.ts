@@ -107,10 +107,11 @@ export class TreeScene {
     const isPortrait = this.width < this.height * 0.9;
 
     if (isPortrait) {
-      const dh = this.height * 0.88;
+      // Scale tree to fit comfortably inside narrow portrait width, anchored toward bottom
+      const dh = Math.min(this.height, this.width * 1.56);
       const dw = dh * imgAspect;
-      const dx = (this.width - dw) * 0.72;
-      const dy = this.height * 0.08;
+      const dx = this.width * 0.53 - dw * 0.725;
+      const dy = this.height - dh;
       return { dx, dy, dw, dh };
     }
 
@@ -140,6 +141,25 @@ export class TreeScene {
 
     if (this.bgLoaded) {
       const { dx, dy, dw, dh } = this.getArtworkRect();
+      // On portrait, seamlessly mirror-extend the top starry sky upward across [0, dy]
+      if (dy > 0) {
+        const srcTopH = Math.floor(this.bgImage.height * 0.14);
+        ctx.save();
+        ctx.translate(0, dy + 2);
+        ctx.scale(1, -1);
+        ctx.drawImage(
+          this.bgImage,
+          0,
+          0,
+          this.bgImage.width,
+          srcTopH,
+          dx,
+          0,
+          dw,
+          dy + 2
+        );
+        ctx.restore();
+      }
       // Seamlessly mirror-extend the leftmost snow/pines across [0, dx] without duplicating the snowman
       if (dx > 0) {
         const srcExtendW = Math.floor(this.bgImage.width * 0.09);

@@ -57,89 +57,33 @@ canvas {
 }
 
 .doodle-group {
+  position: relative;
   transform: rotate(-5.5deg);
   transform-origin: top left;
 }
 
-.doodle-line {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.doodle-line span {
-  display: inline-block;
-}
-
-#cn-doodle-canvas {
-  position: static;
-  width: 480px;
-  height: 240px;
+#rz-doodle {
   display: block;
-}
-
-.doodle-line.en {
-  font-family: 'Rubik Bubbles', cursive;
-  font-size: 72px;
-  line-height: 1.2;
-  letter-spacing: 2px;
-  color: rgba(248, 252, 255, 0.96);
-  text-shadow: 0 4px 0 rgba(18, 48, 98, 0.52), 0 0 14px rgba(191, 219, 254, 0.65);
-}
-
-.merry-row {
-  margin-top: 2px;
-}
-
-.indent-en {
-  margin-left: 28px;
-  margin-top: 4px;
-}
-
-.b1 { transform: translateY(-4px) rotate(-7deg); }
-.b2 { transform: translateY(4px) rotate(6deg); }
-.b3 { transform: translateY(-5px) rotate(-4deg); }
-.b4 { transform: translateY(3px) rotate(8deg); }
-.b5 { transform: translateY(-3px) rotate(-6deg); }
-.b6 { transform: translateY(5px) rotate(4deg); }
-.b7 { transform: translateY(-4px) rotate(-5deg); }
-.b8 { transform: translateY(3px) rotate(7deg); }
-.b9 { transform: translateY(-5px) rotate(-8deg) scale(1.1); }
-
-.heart-puff {
-  margin-left: 6px;
-  font-size: 48px;
-}
-
-.spark {
-  font-size: 24px;
-  margin-left: 8px;
-  transform: translateY(-14px) rotate(14deg);
-}
-
-.spark-sm {
-  font-size: 18px;
-  margin-left: 6px;
-  transform: translateY(-18px) rotate(-12deg);
+  filter: drop-shadow(0 3px 0 rgba(18, 48, 98, 0.55))
+    drop-shadow(0 0 12px rgba(191, 219, 254, 0.6));
 }
 
 .santa-hat {
   position: absolute;
-  top: 178px;
-  left: 398px;
-  width: 124px;
-  height: 88px;
+  top: 84px;
+  left: 270px;
+  width: 110px;
+  height: 78px;
   transform: rotate(8deg);
   filter: drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
     drop-shadow(0 0 12px rgba(191, 219, 254, 0.55));
 }
 
 .gift-box {
-  margin-top: 38px;
-  margin-left: 22px;
-  width: 112px;
-  height: 108px;
+  margin-top: 24px;
+  margin-left: 16px;
+  width: 102px;
+  height: 98px;
   transform: rotate(-7deg);
   filter: drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
     drop-shadow(0 0 12px rgba(191, 219, 254, 0.55));

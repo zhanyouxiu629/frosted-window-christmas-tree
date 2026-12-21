@@ -4,12 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Merry Christmas · 雾气窗花圣诞树</title>
-    <link rel="preconnect" href="https://fonts.loli.net" />
-    <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
-    <link
-      href="https://fonts.loli.net/css2?family=Rubik+Bubbles&family=ZCOOL+KuaiLe&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
@@ -18,8 +12,14 @@
     <!-- Side doodle layer: fades in only after the full Christmas tree is wiped -->
     <div id="doodle-layer" aria-hidden="true">
       <div class="doodle-group">
-        <!-- Cross-browser marshmallow cloud-puff Chinese canvas (works on iOS Safari!) -->
-        <canvas id="cn-doodle-canvas" width="480" height="240"></canvas>
+        <renzhen-write
+          id="rz-doodle"
+          writer="shougao"
+          size="56"
+          color="#f8fcff"
+          lead="1.25"
+          still
+        >小魏<br>^^天天开♡^^<br>Merry<br>Christmas</renzhen-write>
 
         <!-- Cute chubby marshmallow-style Santa hat -->
         <svg class="santa-hat" viewBox="0 0 130 92" fill="none">
@@ -40,13 +40,6 @@
           />
           <circle cx="107" cy="24" r="11" fill="rgba(248, 252, 255, 0.98)" />
         </svg>
-
-        <div class="doodle-line en merry-row">
-          <span class="b1">M</span><span class="b2">e</span><span class="b3">r</span><span class="b4">r</span><span class="b9">y</span><span class="spark">✦</span>
-        </div>
-        <div class="doodle-line en indent-en">
-          <span class="b2">C</span><span class="b1">h</span><span class="b4">r</span><span class="b3">i</span><span class="b5">s</span><span class="b6">t</span><span class="b7">m</span><span class="b8">a</span><span class="b9">s</span><span class="spark-sm">✦</span>
-        </div>
       </div>
 
       <!-- Cute chubby marshmallow-style 3D gift box -->
@@ -90,6 +83,7 @@
     <div class="hint-pill" id="hint-pill">✨ 用手指或鼠标擦拭玻璃雾气</div>
     <button class="music-btn" id="music-btn" title="音乐开关">🔊</button>
     <button class="reset-btn" id="reset-btn" title="重新起雾">❄️</button>
+    <script src="/renzhen-write.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

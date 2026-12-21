@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Merry Christmas · 雾气窗花圣诞树</title>
+    <link rel="preconnect" href="https://fonts.loli.net" />
+    <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
+    <link
+      href="https://fonts.loli.net/css2?family=Rubik+Bubbles&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
@@ -12,11 +18,24 @@
     <!-- Side doodle layer: fades in only after the full Christmas tree is wiped -->
     <div id="doodle-layer" aria-hidden="true">
       <div class="doodle-group">
-        <img
-          id="rz-doodle"
-          src="/doodle-text.svg"
-          alt="小魏 天天开♡ Merry Christmas"
-        />
+        <div class="doodle-line en line-name">
+          <span class="b1">W</span><span class="b2">e</span><span class="b3">X</span><span class="b4">i</span>
+        </div>
+
+        <div class="doodle-line en line-wish">
+          <span class="b2">H</span><span class="b1">a</span><span class="b4">p</span><span class="b3">p</span><span class="b5">y</span>
+          <span class="space"></span>
+          <span class="b6">e</span><span class="b7">v</span><span class="b8">e</span><span class="b1">r</span><span class="b2">y</span><span class="b3">d</span><span class="b4">a</span><span class="b9">y</span>
+          <svg class="heart-svg" viewBox="0 0 40 36" fill="none">
+            <path
+              d="M20 32 C20 32 5 22 5 11.5 C5 6.8 8.8 3.5 13 3.5 C16.2 3.5 18.8 5.4 20 8 C21.2 5.4 23.8 3.5 27 3.5 C31.2 3.5 35 6.8 35 11.5 C35 22 20 32 20 32 Z"
+              stroke="rgba(248, 252, 255, 0.98)"
+              stroke-width="4.5"
+              stroke-linejoin="round"
+              fill="rgba(248, 252, 255, 0.22)"
+            />
+          </svg>
+        </div>
 
         <!-- Cute chubby marshmallow-style Santa hat -->
         <svg class="santa-hat" viewBox="0 0 130 92" fill="none">
@@ -37,6 +56,14 @@
           />
           <circle cx="107" cy="24" r="11" fill="rgba(248, 252, 255, 0.98)" />
         </svg>
+
+        <div class="doodle-line en line-merry">
+          <span class="b1">M</span><span class="b2">e</span><span class="b3">r</span><span class="b4">r</span><span class="b9">y</span><span class="spark">✦</span>
+        </div>
+
+        <div class="doodle-line en line-xmas">
+          <span class="b2">C</span><span class="b1">h</span><span class="b4">r</span><span class="b3">i</span><span class="b5">s</span><span class="b6">t</span><span class="b7">m</span><span class="b8">a</span><span class="b9">s</span><span class="spark-sm">✦</span>
+        </div>
       </div>
 
       <!-- Cute chubby marshmallow-style 3D gift box -->

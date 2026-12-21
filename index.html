@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Merry Christmas · 雾气窗花圣诞树</title>
+    <link rel="preconnect" href="https://fonts.loli.net" />
+    <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
+    <link
+      href="https://fonts.loli.net/css2?family=Rubik+Bubbles&family=ZCOOL+KuaiLe&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene-canvas"></canvas>
+    <canvas id="frost-canvas"></canvas>
+
+    <!-- Hidden SVG filter that gives Chinese characters the same fluffy marshmallow-cloud edge as Rubik Bubbles -->
+    <svg width="0" height="0" style="position: absolute; pointer-events: none" aria-hidden="true">
+      <defs>
+        <filter id="marshmallow" x="-15%" y="-15%" width="130%" height="130%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius="0.8" result="plump" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="3" result="noise" />
+          <feDisplacementMap in="plump" in2="noise" scale="2.8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Side doodle layer: fades in only after the full Christmas tree is wiped -->
+    <div id="doodle-layer" aria-hidden="true">
+      <div class="doodle-group">
+        <div class="doodle-line cn">
+          <span class="b1">小</span><span class="b2">魏</span>
+        </div>
+        <div class="doodle-line cn indent-cn">
+          <span class="b3">天</span><span class="b4">天</span><span class="b1">开</span><span class="b2 heart-puff">♡</span>
+        </div>
+
+        <!-- Cute chubby marshmallow-style Santa hat -->
+        <svg class="santa-hat" viewBox="0 0 130 92" fill="none">
+          <path
+            d="M18 62 C30 26, 68 10, 102 22 C82 36, 78 52, 76 62"
+            stroke="rgba(248, 252, 255, 0.95)"
+            stroke-width="7.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="rgba(248, 252, 255, 0.22)"
+          />
+          <path
+            d="M12 64 C16 54, 30 54, 38 59 C46 53, 60 54, 66 60 C74 56, 86 60, 84 68 C82 77, 68 78, 58 75 C48 80, 34 79, 26 75 C16 78, 8 72, 12 64 Z"
+            stroke="rgba(248, 252, 255, 0.96)"
+            stroke-width="6.5"
+            stroke-linejoin="round"
+            fill="rgba(248, 252, 255, 0.88)"
+          />
+          <circle cx="107" cy="24" r="10.5" fill="rgba(248, 252, 255, 0.96)" />
+        </svg>
+
+        <div class="doodle-line en merry-row">
+          <span class="b1">M</span><span class="b2">e</span><span class="b3">r</span><span class="b4">r</span><span class="b9">y</span><span class="spark">✦</span>
+        </div>
+        <div class="doodle-line en indent-en">
+          <span class="b2">C</span><span class="b1">h</span><span class="b4">r</span><span class="b3">i</span><span class="b5">s</span><span class="b6">t</span><span class="b7">m</span><span class="b8">a</span><span class="b9">s</span><span class="spark-sm">✦</span>
+        </div>
+      </div>
+
+      <!-- Cute chubby marshmallow-style 3D gift box -->
+      <svg class="gift-box" viewBox="0 0 124 120" fill="none">
+        <!-- Chubby rounded box body -->
+        <rect
+          x="22"
+          y="48"
+          width="76"
+          height="56"
+          rx="12"
+          stroke="rgba(248, 252, 255, 0.96)"
+          stroke-width="6.5"
+          fill="rgba(248, 252, 255, 0.18)"
+        />
+        <!-- Chubby rounded lid -->
+        <rect
+          x="16"
+          y="34"
+          width="88"
+          height="20"
+          rx="9"
+          stroke="rgba(248, 252, 255, 0.96)"
+          stroke-width="6.5"
+          fill="rgba(248, 252, 255, 0.88)"
+        />
+        <!-- Ribbon cross -->
+        <path
+          d="M60 36 L60 102 M24 75 L96 75"
+          stroke="rgba(248, 252, 255, 0.96)"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <!-- Big fluffy bow on top -->
+        <path
+          d="M60 33 C42 10, 22 18, 30 30 C37 36, 52 34, 60 33 C68 34, 83 36, 90 30 C98 18, 78 10, 60 33 Z"
+          stroke="rgba(248, 252, 255, 0.96)"
+          stroke-width="6"
+          stroke-linejoin="round"
+          fill="rgba(248, 252, 255, 0.88)"
+        />
+      </svg>
+    </div>
+
+    <div class="hint-pill" id="hint-pill">✨ 用手指或鼠标擦拭玻璃雾气</div>
+    <button class="reset-btn" id="reset-btn" title="重新起雾">❄️</button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

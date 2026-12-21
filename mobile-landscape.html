@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>手机横屏预览 · 雾气窗花圣诞树</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at 50% 25%, #19386b 0%, #0a162e 100%);
+        color: #e0f2fe;
+        font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #bae6fd;
+        margin-right: 8px;
+      }
+      .btn {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(191, 219, 254, 0.3);
+        background: rgba(15, 36, 78, 0.65);
+        color: #e0f2fe;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .btn:hover,
+      .btn.active {
+        background: rgba(56, 130, 214, 0.55);
+        border-color: rgba(224, 242, 254, 0.7);
+      }
+      .phone-bezel {
+        position: relative;
+        padding: 16px 26px;
+        border-radius: 44px;
+        background: linear-gradient(145deg, #273244, #111827);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      }
+      .dynamic-island {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 10px;
+        height: 68px;
+        border-radius: 999px;
+        background: #05070c;
+        z-index: 5;
+        pointer-events: none;
+      }
+      .screen-wrap {
+        width: 844px;
+        height: 390px;
+        max-width: calc(100vw - 96px);
+        border-radius: 28px;
+        overflow: hidden;
+        background: #0d2144;
+        transition: width 0.25s ease, height 0.25s ease;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+      .tip {
+        font-size: 13px;
+        color: rgba(186, 230, 253, 0.75);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span class="title">📱 手机横屏效果预览</span>
+      <button class="btn active" data-w="844" data-h="390">iPhone 横屏 (844×390)</button>
+      <button class="btn" data-w="915" data-h="412">安卓大屏横屏 (915×412)</button>
+      <button class="btn" id="reload-frame">重新起雾</button>
+      <a class="btn" href="/" target="_blank">全屏打开原页 ↗</a>
+    </div>
+
+    <div class="phone-bezel">
+      <div class="dynamic-island"></div>
+      <div class="screen-wrap" id="screen-wrap">
+        <iframe id="preview-frame" src="/" title="手机横屏预览"></iframe>
+      </div>
+    </div>
+
+    <div class="tip">直接在手机屏幕内用鼠标拖动，即可测试手机横屏的擦雾与显字效果</div>
+
+    <script>
+      const wrap = document.getElementById('screen-wrap');
+      const frame = document.getElementById('preview-frame');
+      const sizeBtns = document.querySelectorAll('.btn[data-w]');
+
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sizeBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          wrap.style.width = btn.dataset.w + 'px';
+          wrap.style.height = btn.dataset.h + 'px';
+        });
+      });
+
+      document.getElementById('reload-frame').addEventListener('click', () => {
+        frame.src = '/?t=' + Date.now();
+      });
+    </script>
+  </body>
+</html>

@@ -9,8 +9,8 @@ import { FrostWindow } from './FrostWindow';
  */
 function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = 420;
-  const h = 210;
+  const w = 480;
+  const h = 240;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
 
@@ -20,16 +20,16 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
   ctx.clearRect(0, 0, w, h);
 
   const chars: Array<{ ch: string; x: number; y: number; rot: number; size?: number }> = [
-    { ch: '小', x: 38, y: 66, rot: -0.11 },
-    { ch: '魏', x: 114, y: 74, rot: 0.09 },
-    { ch: '天', x: 86, y: 158, rot: -0.07 },
-    { ch: '天', x: 162, y: 166, rot: 0.12 },
-    { ch: '开', x: 238, y: 158, rot: -0.1 },
-    { ch: '♡', x: 312, y: 164, rot: 0.1, size: 58 },
+    { ch: '小', x: 46, y: 74, rot: -0.11 },
+    { ch: '魏', x: 134, y: 82, rot: 0.09 },
+    { ch: '天', x: 100, y: 178, rot: -0.07 },
+    { ch: '天', x: 186, y: 186, rot: 0.12 },
+    { ch: '开', x: 272, y: 178, rot: -0.1 },
+    { ch: '♡', x: 356, y: 184, rot: 0.1, size: 68 },
   ];
 
   const drawChar = (c: (typeof chars)[number]) => {
-    const fontSize = c.size ?? 70;
+    const fontSize = c.size ?? 82;
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.rotate(c.rot);
@@ -110,7 +110,7 @@ function bootstrap() {
     const stageLeft = isPortrait ? 0 : (w - stageW) * 0.5;
     const left = stageLeft + stageW * 0.05;
     const top = isPortrait ? h * 0.06 : h * 0.08;
-    const scale = isPortrait ? Math.min(w / 520, 0.7) : Math.min(h / 740, stageW / 1200, 1.0);
+    const scale = isPortrait ? Math.min(w / 540, 0.76) : Math.min(h / 720, stageW / 1160, 1.06);
 
     doodleLayer.style.setProperty('--doodle-left', `${left}px`);
     doodleLayer.style.setProperty('--doodle-top', `${top}px`);

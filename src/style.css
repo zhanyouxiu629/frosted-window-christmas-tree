@@ -67,16 +67,16 @@ canvas {
 
 #cn-doodle-canvas {
   position: static;
-  width: 420px;
-  height: 210px;
+  width: 480px;
+  height: 240px;
   display: block;
 }
 
 .doodle-line.en {
   font-family: 'Rubik Bubbles', cursive;
-  font-size: 62px;
-  line-height: 1.22;
-  letter-spacing: 1.8px;
+  font-size: 72px;
+  line-height: 1.2;
+  letter-spacing: 2px;
   color: rgba(248, 252, 255, 0.96);
   text-shadow: 0 4px 0 rgba(18, 48, 98, 0.52), 0 0 14px rgba(191, 219, 254, 0.65);
 }
@@ -119,10 +119,10 @@ canvas {
 
 .santa-hat {
   position: absolute;
-  top: 158px;
-  left: 348px;
-  width: 122px;
-  height: 86px;
+  top: 178px;
+  left: 398px;
+  width: 124px;
+  height: 88px;
   transform: rotate(8deg);
   filter: drop-shadow(0 4px 0 rgba(18, 48, 98, 0.48))
     drop-shadow(0 0 12px rgba(191, 219, 254, 0.55));

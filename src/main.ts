@@ -34,7 +34,8 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
     mctx.save();
     mctx.translate(c.x, c.y);
     mctx.rotate(c.rot);
-    mctx.font = `700 ${fontSize}px "ZCOOL KuaiLe", "PingFang SC", cursive`;
+    // Use regular 400 weight (ZCOOL KuaiLe has no 700; faux-bold clogs inner strokes of 魏)
+    mctx.font = `400 ${fontSize}px "ZCOOL KuaiLe", "PingFang SC", cursive`;
     mctx.textBaseline = 'middle';
     mctx.textAlign = 'center';
     mctx.fillStyle = '#ffffff';
@@ -42,7 +43,7 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
     mctx.restore();
   }
 
-  // 2. Sample perimeter edge pixels with fine bubble lobes so dense strokes like "魏" stay crisp
+  // 2. Sample perimeter edge pixels with delicate bubble lobes so 魏 stays open and legible
   const imgData = mctx.getImageData(0, 0, w, h).data;
   const puffs: Array<{ x: number; y: number; r: number }> = [];
   const step = 3;
@@ -57,9 +58,9 @@ function renderMarshmallowChinese(canvas: HTMLCanvasElement): void {
         if (up < 100 || dn < 100 || lf < 100 || rt < 100) {
           const hash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
           puffs.push({
-            x: x + (hash - 0.5) * 1.4,
-            y: y + (((hash * 7) % 1) - 0.5) * 1.4,
-            r: 1.35 + hash * 1.25,
+            x: x + (hash - 0.5) * 1.1,
+            y: y + (((hash * 7) % 1) - 0.5) * 1.1,
+            r: 0.9 + hash * 1.1,
           });
         }
       }

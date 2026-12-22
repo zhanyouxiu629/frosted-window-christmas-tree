@@ -454,18 +454,19 @@ export class TreeScene {
 
   private drawLiveTreeAnimations(ctx: CanvasRenderingContext2D, time: number): void {
     const { cx, baseY, treeH, baseR } = this.getTreeLayout();
+    const treeScale = Math.min(1, treeH / 520);
 
-    // 1. Twinkling golden fairy light overlays over the painted tree
+    // 1. Delicate twinkling golden fairy light overlays scaled proportionally to tree size
     for (const orb of this.orbs) {
-      const by = baseY - orb.tierT * treeH * 0.86 - 10;
+      const by = baseY - orb.tierT * treeH * 0.86 - 10 * treeScale;
       const maxR = baseR * (1 - orb.tierT * 0.82);
       const bx = cx + orb.xRatio * maxR * 0.62;
       const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 2.8 + orb.phase));
-      const rad = orb.size * (0.7 + 0.4 * twinkle);
+      const rad = orb.size * treeScale * (0.65 + 0.35 * twinkle);
 
       const g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
-      g.addColorStop(0, `rgba(255, 254, 240, ${0.85 * twinkle})`);
-      g.addColorStop(0.4, `rgba(254, 240, 138, ${0.55 * twinkle})`);
+      g.addColorStop(0, `rgba(255, 254, 240, ${0.46 * twinkle})`);
+      g.addColorStop(0.4, `rgba(254, 240, 138, ${0.28 * twinkle})`);
       g.addColorStop(1, 'rgba(251, 191, 36, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -479,13 +480,14 @@ export class TreeScene {
       const t = (sp.t + time * 0.035) % 1;
       const angle = t * turns * Math.PI * 2 - time * 0.65;
       if (Math.sin(angle) > -0.1) {
-        const r = (baseR * (1 - t * 0.78) + 12) * Math.cos(angle);
-        const y = baseY - 14 - t * treeH * 0.82 - Math.sin(angle) * 14 + sp.offset;
+        const r = (baseR * (1 - t * 0.78) + 12 * treeScale) * Math.cos(angle);
+        const y =
+          baseY - 14 * treeScale - t * treeH * 0.82 - Math.sin(angle) * 14 * treeScale + sp.offset * treeScale;
         const x = cx + r;
         const twinkle = 0.35 + 0.65 * Math.sin(time * 4.5 + sp.phase);
-        ctx.fillStyle = `rgba(254, 249, 195, ${twinkle * 0.9})`;
+        ctx.fillStyle = `rgba(254, 249, 195, ${twinkle * 0.65})`;
         ctx.beginPath();
-        ctx.arc(x, y, sp.size, 0, Math.PI * 2);
+        ctx.arc(x, y, sp.size * (0.7 + 0.3 * treeScale), 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -493,13 +495,14 @@ export class TreeScene {
     // 3. Soft pulsing golden star halo at the tree top
     const starY = baseY - treeH * 0.985;
     const pulse = 0.75 + 0.25 * Math.sin(time * 2.4);
-    const halo = ctx.createRadialGradient(cx, starY, 0, cx, starY, 40 * pulse);
-    halo.addColorStop(0, `rgba(254, 249, 195, ${0.65 * pulse})`);
-    halo.addColorStop(0.45, `rgba(250, 204, 21, ${0.28 * pulse})`);
+    const haloR = 32 * treeScale * pulse;
+    const halo = ctx.createRadialGradient(cx, starY, 0, cx, starY, haloR);
+    halo.addColorStop(0, `rgba(254, 249, 195, ${0.42 * pulse})`);
+    halo.addColorStop(0.45, `rgba(250, 204, 21, ${0.18 * pulse})`);
     halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(cx, starY, 40 * pulse, 0, Math.PI * 2);
+    ctx.arc(cx, starY, haloR, 0, Math.PI * 2);
     ctx.fill();
   }
 
